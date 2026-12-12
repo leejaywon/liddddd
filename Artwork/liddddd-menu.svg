@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="260" viewBox="0 0 760 260" role="img" aria-labelledby="title desc">
+  <title id="title">The Liddddd menu, off and on</title>
+  <desc id="desc">Left: the menu while off, with Start, Stop after: 4 hours, and Stop at battery: 20%. Right: the menu while on, showing when it stops, the battery level, and the chip temperature.</desc>
+  <defs>
+    <linearGradient id="desk" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#23304a"/>
+      <stop offset="1" stop-color="#3a2f45"/>
+    </linearGradient>
+    <clipPath id="frame"><rect width="760" height="260" rx="14"/></clipPath>
+  </defs>
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 13.5px; fill: #f2f2f4; }
+    .dim { fill: #a9abb3; }
+    .panel { fill: #2a2c33; fill-opacity: .96; stroke: #ffffff; stroke-opacity: .16; }
+    .rule { stroke: #ffffff; stroke-opacity: .14; }
+    .glyph { fill: none; stroke: #a9abb3; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+    .chev { fill: none; stroke: #a9abb3; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  </style>
+
+  <g clip-path="url(#frame)">
+    <rect width="760" height="260" fill="url(#desk)"/>
+    <rect width="760" height="30" fill="#000000" fill-opacity=".28"/>
+
+    <!-- Off -->
+    <rect x="64" y="4" width="32" height="22" rx="6" fill="#ffffff" fill-opacity=".2"/>
+    <g transform="translate(80 15)" fill="none" stroke="#ffffff" stroke-width="1.2">
+      <circle cx="0" cy="6.5" r="1.8"/><circle cx="-6.18" cy="2.01" r="1.8"/><circle cx="-3.82" cy="-5.26" r="1.8"/><circle cx="3.82" cy="-5.26" r="1.8"/><circle cx="6.18" cy="2.01" r="1.8"/>
+    </g>
+    <rect class="panel" x="60" y="38" width="230" height="166" rx="10"/>
+    <rect x="65" y="44" width="220" height="26" rx="5" fill="#2f6fe0"/>
+    <path d="M77 51.5v11l9.5-5.5z" fill="#ffffff"/>
+    <text x="96" y="61.5" fill="#ffffff">Start</text>
+    <line class="rule" x1="72" y1="76" x2="278" y2="76"/>
+    <text x="77" y="99.5">Stop after: 4 hours</text>
+    <path class="chev" d="M270 90.5l4.5 4.5-4.5 4.5"/>
+    <text x="77" y="125.5">Stop at battery: 20%</text>
+    <path class="chev" d="M270 116.5l4.5 4.5-4.5 4.5"/>
+    <line class="rule" x1="72" y1="140" x2="278" y2="140"/>
+    <text x="77" y="163.5">More</text>
+    <path class="chev" d="M270 154.5l4.5 4.5-4.5 4.5"/>
+    <text x="77" y="189.5">Quit</text>
+
+    <!-- On -->
+    <rect x="404" y="4" width="32" height="22" rx="6" fill="#ffffff" fill-opacity=".2"/>
+    <g transform="translate(420 15)" fill="#ffffff">
+      <circle cx="0" cy="6.5" r="2.1"/><circle cx="-6.18" cy="2.01" r="2.1"/><circle cx="-3.82" cy="-5.26" r="2.1"/><circle cx="3.82" cy="-5.26" r="2.1"/><circle cx="6.18" cy="2.01" r="2.1"/>
+    </g>
+    <rect class="panel" x="400" y="38" width="300" height="192" rx="10"/>
+    <rect x="417" y="52.5" width="9" height="9" rx="1.5" fill="#f2f2f4"/>
+    <text x="436" y="61.5">Stop</text>
+    <line class="rule" x1="412" y1="76" x2="688" y2="76"/>
+
+    <circle class="glyph" cx="421.5" cy="95" r="5.6"/>
+    <path class="glyph" d="M421.5 91.6v3.6l2.4 1.5"/>
+    <text class="dim" x="436" y="99.5">Stops at 4:30 PM · 3 hr 12 min left</text>
+
+    <rect class="glyph" x="415" y="117" width="11.5" height="7.5" rx="2"/>
+    <path class="glyph" d="M428.4 119.6v2.3"/>
+    <rect x="416.6" y="118.6" width="7.2" height="4.3" rx=".9" fill="#a9abb3"/>
+    <text class="dim" x="436" y="125.5">87% · stops at 20%</text>
+
+    <path class="glyph" d="M421.5 141.2a1.7 1.7 0 0 0-1.7 1.7v5.3a3.1 3.1 0 1 0 3.4 0v-5.3a1.7 1.7 0 0 0-1.7-1.7z"/>
+    <circle cx="421.5" cy="150.8" r="1.4" fill="#a9abb3"/>
+    <text class="dim" x="436" y="151.5">54°C · stops at 90°C</text>
+
+    <line class="rule" x1="412" y1="166" x2="688" y2="166"/>
+    <text x="417" y="189.5">More</text>
+    <path class="chev" d="M680 180.5l4.5 4.5-4.5 4.5"/>
+    <text x="417" y="215.5">Quit and Stop</text>
+  </g>
+</svg>

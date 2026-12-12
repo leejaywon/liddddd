@@ -1,0 +1,28 @@
+# Signing and notarization are done locally (see RELEASING.md).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v7
+      - run: swift --version
+      - run: swift build -c release
+      - run: swift test
+      - run: |
+          for script in scripts/*.sh; do
+            zsh -n "$script" || exit 1
+          done
+      - run: plutil -lint Resources/*.plist
