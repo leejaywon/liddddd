@@ -26,6 +26,9 @@ final class MenuItems {
     title: "Remove Helper", action: #selector(MenuController.removeHelper), keyEquivalent: "")
   private let quit = NSMenuItem(
     title: "Quit", action: #selector(AppDelegate.quit), keyEquivalent: "")
+  // A separate item, because an open menu truncates a title that grows.
+  private let quitAndStop = NSMenuItem(
+    title: "Quit and Stop", action: #selector(AppDelegate.quit), keyEquivalent: "")
   private var isOn = false
   var isMenuOpen = false {
     didSet { fitMenu() }
@@ -48,7 +51,7 @@ final class MenuItems {
     for item in [
       header, detail, secondaryDetail, actionSeparator, action, startStop, controlsSeparator, time,
       battery, temperature, duration, batteryFloor, lastStopSeparator, lastStop, statusError,
-      .separator(), more, quit,
+      .separator(), more, quit, quitAndStop,
     ] {
       menu.addItem(item)
     }
@@ -60,6 +63,7 @@ final class MenuItems {
       withTitle: AppDelegate.aboutTitle, action: #selector(AppDelegate.showAbout), keyEquivalent: "")
     about.target = NSApp.delegate
     quit.target = NSApp.delegate
+    quitAndStop.target = NSApp.delegate
     let repository = moreMenu.addItem(
       withTitle: "View on GitHub", action: #selector(MenuController.openRepository), keyEquivalent: "")
     repository.target = target
@@ -161,7 +165,8 @@ final class MenuItems {
     remove.isHidden = !isHelperRegistered
     removeSeparator.isHidden = remove.isHidden
     remove.isEnabled = !operationInFlight
-    quit.title = status?.isActive == true ? "Quit and Stop" : "Quit"
+    quitAndStop.isHidden = status?.isActive != true
+    quit.isHidden = !quitAndStop.isHidden
     fitMenu()
   }
 
