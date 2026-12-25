@@ -9,6 +9,7 @@ Release notes are listed newest first.
 - Keeps the menu open after you choose a time or battery level, and after **Start** or **Stop**. If either one fails, the menu shows why.
 - Asks you to update the helper once after you install this version. Choose **Update Helper** in the menu.
 - Tries again on its own when macOS does not set up the updated helper right away.
+- Fixes **Quit** doing nothing when Liddddd opened its own menu, such as right after launch or from the Dock.
 
 ## 1.0.0
 
