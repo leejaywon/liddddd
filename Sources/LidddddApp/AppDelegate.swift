@@ -20,9 +20,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     self.menuController = menuController
 
     // Wait for AppKit to place the status item before using it as the menu anchor.
-    DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(250)) {
-      menuController.showMenu()
+    let opener = Timer(timeInterval: 0.25, repeats: false) { _ in
+      MainActor.assumeIsolated { menuController.showMenu() }
     }
+    RunLoop.main.add(opener, forMode: .common)
   }
 
   func applicationDidBecomeActive(_ notification: Notification) {
@@ -33,7 +34,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     _ sender: NSApplication,
     hasVisibleWindows flag: Bool
   ) -> Bool {
-    DispatchQueue.main.async { [weak self] in
+    onNextRunLoopPass { [weak self] in
       self?.menuController?.showMenu()
     }
     return true
@@ -49,7 +50,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     guard let menuController, menuController.shouldWaitForTermination else { return .terminateNow }
 
     waitingForTerminationReply = true
-    DispatchQueue.main.async { [weak self] in
+    onNextRunLoopPass { [weak self] in
       guard self?.waitingForTerminationReply == true, !Self.isSystemQuitting else { return }
       menuController.stopForTermination { [weak self] message in
         guard self?.waitingForTerminationReply == true, !Self.isSystemQuitting else { return }
@@ -58,6 +59,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       }
     }
     return .terminateLater
+  }
+
+  // The menu runs its own event loop inside whatever opened it, and a quit
+  // then waits inside the menu's action. The main dispatch queue cannot run
+  // from inside one of its own blocks, so work queued there from an open menu
+  // would never start. Run loop blocks do not have that limit.
+  private func onNextRunLoopPass(_ action: @escaping @MainActor @Sendable () -> Void) {
+    let runLoop = CFRunLoopGetMain()
+    CFRunLoopPerformBlock(runLoop, CFRunLoopMode.commonModes.rawValue) {
+      MainActor.assumeIsolated { action() }
+    }
+    CFRunLoopWakeUp(runLoop)
   }
 
   @objc private func willPowerOff(_ notification: Notification) {

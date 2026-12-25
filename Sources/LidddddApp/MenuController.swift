@@ -337,7 +337,8 @@ final class MenuController: NSObject, NSMenuDelegate {
 
   func afterMenuCloses(_ action: @escaping @MainActor @Sendable () -> Void) {
     if isMenuOpen { items.menu.cancelTrackingWithoutAnimation() }
-    RunLoop.main.perform(inModes: [.default]) {
+    // A quit waits in the modal panel mode, where an alert must still appear.
+    RunLoop.main.perform(inModes: [.default, .modalPanel]) {
       MainActor.assumeIsolated { action() }
     }
   }
