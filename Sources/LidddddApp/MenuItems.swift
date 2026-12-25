@@ -10,6 +10,7 @@ final class MenuItems {
   private let secondaryDetail = NSMenuItem()
   private let actionSeparator = NSMenuItem.separator()
   private let action = NSMenuItem()
+  private let startStop = NSMenuItem()
   private let controlsSeparator = NSMenuItem.separator()
   private let time = NSMenuItem()
   private let battery = NSMenuItem()
@@ -26,13 +27,27 @@ final class MenuItems {
   private let quit = NSMenuItem(
     title: "Quit", action: #selector(AppDelegate.quit), keyEquivalent: "")
   private var isOn = false
+  var isMenuOpen = false {
+    didSet { fitMenu() }
+  }
+  private let choicesWidth = MenuRowMetrics.submenuWidth(
+    for: AppPreferences.durationChoices.map { MenuItems.durationTitle($0.title) }
+      + AppPreferences.batteryFloorChoices.map { MenuItems.batteryFloorTitle($0) })
 
   init(target: MenuController) {
     menu.autoenablesItems = false
     action.target = target
+    startStop.target = target
+    let iconColumn = MenuRowMetrics.native.iconColumn(for: [
+      "play.fill", "stop.fill", "clock", "battery.0percent", "battery.25percent",
+      "battery.50percent", "battery.75percent", "battery.100percent", "thermometer.medium",
+    ])
+    for item in [startStop, time, battery, temperature] {
+      item.view = MenuRowView(item: item, iconColumn: iconColumn)
+    }
     for item in [
-      header, detail, secondaryDetail, actionSeparator, action, controlsSeparator, time, battery,
-      temperature, duration, batteryFloor, lastStopSeparator, lastStop, statusError,
+      header, detail, secondaryDetail, actionSeparator, action, startStop, controlsSeparator, time,
+      battery, temperature, duration, batteryFloor, lastStopSeparator, lastStop, statusError,
       .separator(), more, quit,
     ] {
       menu.addItem(item)
@@ -60,6 +75,7 @@ final class MenuItems {
         withTitle: title, action: #selector(MenuController.selectDuration(_:)), keyEquivalent: "")
       item.target = target
       item.tag = minutes
+      item.view = MenuRowView(item: item)
     }
     duration.submenu = durationMenu
 
@@ -71,10 +87,11 @@ final class MenuItems {
         keyEquivalent: "")
       item.target = target
       item.tag = percent
+      item.view = MenuRowView(item: item)
     }
     batteryFloor.submenu = batteryFloorMenu
-    time.image = symbol("clock")
     time.isEnabled = false
+    updateRow(of: time, symbol: "clock")
     renderPreferences()
   }
 
@@ -118,13 +135,13 @@ final class MenuItems {
       renderState(nil, "Loading…")
     case .noBattery:
       renderState("Liddddd Needs a MacBook", "This Mac has no battery.")
-    case .off:
-      renderState(action: ("Start", #selector(MenuController.start)), image: "play.fill")
-    case .on:
-      renderState(action: ("Stop", #selector(MenuController.stop)), image: "stop.fill")
+    case .off, .on:
+      renderState()
     }
 
     action.isEnabled = !operationInFlight
+    startStop.isHidden = state != .off && state != .on
+    renderStartStop(isEnabled: !operationInFlight)
     controlsSeparator.isHidden = state != .off && state != .on
     duration.isHidden = state != .off
     batteryFloor.isHidden = state != .off
@@ -145,12 +162,17 @@ final class MenuItems {
     removeSeparator.isHidden = remove.isHidden
     remove.isEnabled = !operationInFlight
     quit.title = status?.isActive == true ? "Quit and Stop" : "Quit"
+    fitMenu()
   }
 
   func renderTime(_ title: String?) {
     let title = isOn ? title : nil
     time.isHidden = title == nil
-    if let title, time.title != title { time.title = title }
+    if let title, time.title != title {
+      time.title = title
+      updateRow(of: time)
+      fitMenu()
+    }
   }
 
   func renderPreferences() {
@@ -158,21 +180,55 @@ final class MenuItems {
     for item in duration.submenu?.items ?? [] {
       let selected = TimeInterval(item.tag * 60) == selection
       item.state = selected ? .on : .off
-      if selected { duration.title = "Stop after: \(item.title)" }
+      if selected { duration.title = Self.durationTitle(item.title) }
+      updateRow(of: item)
     }
     let floor = AppPreferences.batteryFloor
-    batteryFloor.title = "Stop at battery: \(floor)%"
+    batteryFloor.title = Self.batteryFloorTitle(floor)
     for item in batteryFloor.submenu?.items ?? [] {
       item.state = item.tag == floor ? .on : .off
+      updateRow(of: item)
     }
+  }
+
+  private static func durationTitle(_ choice: String) -> String { "Stop after: \(choice)" }
+
+  private static func batteryFloorTitle(_ percent: Int) -> String { "Stop at battery: \(percent)%" }
+
+  private func renderStartStop(isEnabled: Bool) {
+    startStop.title = isOn ? "Stop" : "Start"
+    startStop.action = isOn ? #selector(MenuController.stop) : #selector(MenuController.start)
+    startStop.isEnabled = isEnabled
+    updateRow(of: startStop, symbol: isOn ? "stop.fill" : "play.fill")
+  }
+
+  private func updateRow(of item: NSMenuItem, symbol: String? = nil) {
+    guard let row = item.view as? MenuRowView else { return }
+    if let symbol { row.symbolName = symbol }
+    row.update()
+  }
+
+  // A menu widens for a custom row but never narrows again, even after the row
+  // is hidden. Its minimum width can do both, but only while the menu is open:
+  // the menu cannot get narrower than the minimum width it was opened with.
+  private func fitMenu() {
+    guard isMenuOpen else {
+      menu.minimumWidth = 0
+      return
+    }
+    var widths = [startStop, time, battery, temperature]
+      .filter { !$0.isHidden }
+      .compactMap { ($0.view as? MenuRowView)?.naturalWidth }
+    // Fit every choice, so that picking one does not resize the menu.
+    if !duration.isHidden { widths.append(choicesWidth) }
+    menu.minimumWidth = widths.max() ?? 0
   }
 
   private func renderState(
     _ heading: String? = nil,
     _ primary: String? = nil,
     _ secondary: String? = nil,
-    action command: (title: String, selector: Selector)? = nil,
-    image: String? = nil
+    action command: (title: String, selector: Selector)? = nil
   ) {
     row(header, heading)
     row(detail, primary)
@@ -181,14 +237,13 @@ final class MenuItems {
     action.isHidden = command == nil
     action.action = command?.selector
     action.title = command?.title ?? ""
-    action.image = image.flatMap { symbol($0) }
   }
 
   private func renderReadings(_ status: HelperStatus?) {
     if let percent = status?.batteryPercent, let floor = status?.batteryFloor {
       row(battery, "\(percent)% · stops at \(floor)%")
-      battery.image = symbol(batterySymbol(for: percent))
       battery.setAccessibilityLabel("Battery: \(percent)%. Stops at \(floor)%.")
+      updateRow(of: battery, symbol: batterySymbol(for: percent))
     } else {
       row(battery, nil)
     }
@@ -203,7 +258,7 @@ final class MenuItems {
       row(temperature, status == nil ? nil : "Stops if your Mac gets too hot.")
       temperature.setAccessibilityLabel("Temperature unavailable. Stops if your Mac gets too hot.")
     }
-    temperature.image = symbol("thermometer.medium")
+    updateRow(of: temperature, symbol: "thermometer.medium")
   }
 
   private func row(_ item: NSMenuItem, _ title: String?, warning: Bool = false) {
@@ -216,12 +271,6 @@ final class MenuItems {
       item.attributedTitle = NSAttributedString(
         string: title, attributes: [.foregroundColor: NSColor.systemOrange])
     }
-  }
-
-  private func symbol(_ name: String) -> NSImage? {
-    let image = NSImage(systemSymbolName: name, accessibilityDescription: nil)
-    image?.isTemplate = true
-    return image
   }
 
   private func batterySymbol(for percent: Int) -> String {

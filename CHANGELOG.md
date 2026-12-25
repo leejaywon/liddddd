@@ -2,6 +2,14 @@
 
 Release notes are listed newest first.
 
+## 1.1.0
+
+- Adds a 3 hour option to **Stop after**.
+- Adds a 40% option to **Stop at battery**.
+- Keeps the menu open after you choose a time or battery level, and after **Start** or **Stop**. If either one fails, the menu shows why.
+- Asks you to update the helper once after you install this version. Choose **Update Helper** in the menu.
+- Tries again on its own when macOS does not set up the updated helper right away.
+
 ## 1.0.0
 
 First signed and notarized release.

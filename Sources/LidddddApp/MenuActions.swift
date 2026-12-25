@@ -8,15 +8,29 @@ extension MenuController {
     guard state == .off, beginOperation() else { return }
     helperClient.start(duration: AppPreferences.duration, batteryFloor: AppPreferences.batteryFloor) {
       [weak self] result in
-      self?.completeAction(result, failureTitle: "Liddddd Couldn’t Start",
-                           fallback: "The helper could not start Liddddd.")
+      self?.completeStartStop(result, fallback: "The helper could not start Liddddd.")
     }
   }
 
   @objc func stop() {
     guard state == .on, beginOperation() else { return }
     helperClient.stop { [weak self] result in
-      self?.completeAction(result, failureTitle: AppAlerts.stopFailureTitle, fallback: Self.stopFailure)
+      self?.completeStartStop(result, fallback: Self.stopFailure)
+    }
+  }
+
+  // Show a failure in the menu, which stays open after Start and Stop.
+  private func completeStartStop(_ result: Result<HelperReply, Error>, fallback: String) {
+    switch result {
+    case .success(let reply):
+      apply(reply)
+      if !reply.success { startStopError = reply.message ?? fallback }
+      finishOperation()
+    case .failure(let error):
+      let identified = applyConnectionIssue(error)
+      if !identified { startStopError = error.localizedDescription }
+      finishOperation()
+      if !identified { refreshAvailability() }
     }
   }
 
@@ -163,7 +177,11 @@ extension MenuController {
         case .update: title = "The Helper Couldn’t Be Updated"
         case .remove: title = "The Helper Couldn’t Be Removed"
         }
-        finishWithAlert(title, message: error.localizedDescription)
+        var message = error.localizedDescription
+        if change != .remove, case .unavailable = helperInstaller.currentAvailability() {
+          message += "\n\nOpen the menu and choose Try Again."
+        }
+        finishWithAlert(title, message: message)
       }
     }
   }

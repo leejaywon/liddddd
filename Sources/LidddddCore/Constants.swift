@@ -7,7 +7,7 @@ public enum LidddddConstants {
   public static let helperPlistName = "dev.jaewonlee.liddddd.helper.plist"
   public static let repositoryURL = URL(string: "https://github.com/leejaywon/liddddd")!
   public static let protocolVersion = 2
-  public static let helperVersion = "1.0.0"
+  public static let helperVersion = "1.1.0"
   public static let teamIdentifier = "5KN745Q8QY"
 
   // Local helper testing requires Developer ID signing on both binaries.
@@ -21,7 +21,7 @@ public enum LidddddConstants {
   public static let minimumDuration: TimeInterval = 15 * 60
   public static let maximumDuration: TimeInterval = 8 * 60 * 60
   public static let minimumBatteryFloor = 10
-  public static let maximumBatteryFloor = 30
+  public static let maximumBatteryFloor = 40
 
   public static let temperatureCutoffCelsius = 90.0
 }

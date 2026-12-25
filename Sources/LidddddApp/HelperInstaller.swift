@@ -63,7 +63,14 @@ final class HelperInstaller {
   }
 
   func repairHelper(replacingRegisteredHelper: Bool) async throws {
-    if replacingRegisteredHelper { try await uninstallHelper() }
+    guard replacingRegisteredHelper else { return try register() }
+    try await uninstallHelper()
+    // macOS can refuse to register a helper just after it was unregistered.
+    for _ in 1...3 {
+      do { return try register() } catch where !isRegistered {
+        try await Task.sleep(for: .seconds(1))
+      }
+    }
     try register()
   }
 

@@ -39,13 +39,13 @@ final class LidddddCoreTests: XCTestCase {
 
   func testDurationAndBatteryFloorBounds() throws {
     try SessionPolicy.validate(duration: 900, batteryFloor: 10)
-    try SessionPolicy.validate(duration: 28_800, batteryFloor: 30)
+    try SessionPolicy.validate(duration: 28_800, batteryFloor: 40)
     for duration in [899.999, 28_800.001, .nan, .infinity, -.infinity] {
       XCTAssertThrowsError(try SessionPolicy.validate(duration: duration, batteryFloor: 20)) {
         XCTAssertEqual($0 as? PolicyError, .invalidDuration)
       }
     }
-    for floor in [9, 31] {
+    for floor in [9, 41, 50] {
       XCTAssertThrowsError(try SessionPolicy.validate(duration: 900, batteryFloor: floor)) {
         XCTAssertEqual($0 as? PolicyError, .invalidBatteryFloor)
       }
@@ -57,9 +57,9 @@ final class LidddddCoreTests: XCTestCase {
     XCTAssertTrue(SessionPolicy.isValidRecord(record))
     XCTAssertEqual(SessionPolicy.remainingSeconds(for: record, bootSeconds: 101), 899)
     XCTAssertEqual(SessionPolicy.remainingSeconds(for: record, bootSeconds: 1_001), 0)
-    record.batteryFloor = 31
+    record.batteryFloor = 41
     XCTAssertFalse(SessionPolicy.isValidRecord(record))
-    record.batteryFloor = 30
+    record.batteryFloor = 40
     record.endBootSeconds = .infinity
     XCTAssertFalse(SessionPolicy.isValidRecord(record))
     record.endBootSeconds = 28_901
@@ -142,9 +142,9 @@ final class LidddddCoreTests: XCTestCase {
   func testVersionEnvelopeSurvivesIncompatiblePayload() throws {
     let legacy = Data(#"{"protocolVersion":1,"helperVersion":"1.0.0","status":null}"#.utf8)
     let future = Data(#"{"protocolVersion":3,"helperVersion":"2.0.0","success":"changed"}"#.utf8)
-    let changedVersion = Data(#"{"protocolVersion":2,"helperVersion":"1.1.0"}"#.utf8)
+    let changedVersion = Data(#"{"protocolVersion":2,"helperVersion":"1.0.0"}"#.utf8)
     for (data, version, helper) in [
-      (legacy, 1, "1.0.0"), (future, 3, "2.0.0"), (changedVersion, 2, "1.1.0"),
+      (legacy, 1, "1.0.0"), (future, 3, "2.0.0"), (changedVersion, 2, "1.0.0"),
     ] {
       XCTAssertThrowsError(try HelperCodec.decode(data)) {
         guard case HelperReplyError.updateRequired(let envelope) = $0 else {

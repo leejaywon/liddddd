@@ -34,7 +34,7 @@ Liddddd lives in the menu bar. Choose **Start**, then close the lid.
 ## Features
 
 - Stops on its own after 15 minutes to 8 hours
-- Stops when the battery falls to 10%, 20%, or 30%
+- Stops when the battery falls to 10%, 20%, 30%, or 40%
 - Stops when the chip reaches 90°C, or when macOS reports that the Mac is too
   hot if the temperature cannot be read
 - Stops if another app or command changes the sleep setting

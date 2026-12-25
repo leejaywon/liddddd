@@ -11,10 +11,11 @@ enum AppPreferences {
     (minutes: 30, title: "30 minutes"),
     (minutes: 60, title: "1 hour"),
     (minutes: 120, title: "2 hours"),
+    (minutes: 180, title: "3 hours"),
     (minutes: 240, title: "4 hours"),
     (minutes: 480, title: "8 hours"),
   ]
-  static let batteryFloorChoices = [10, 20, 30]
+  static let batteryFloorChoices = [10, 20, 30, 40]
 
   static var duration: TimeInterval {
     get {

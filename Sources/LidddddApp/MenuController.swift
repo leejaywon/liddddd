@@ -35,13 +35,17 @@ final class MenuController: NSObject, NSMenuDelegate {
   private var status: HelperStatus?
   private var helperIsEnabled = false
   private var statusError: String?
+  /// Why the last Start or Stop failed. Status polls leave it alone.
+  var startStopError: String?
   private var statusFailures = 0
   private var statusRetry: Timer?
   private var pendingStatus: UUID?
   private var newestSequence: UInt64 = 0
   private var pendingQuit: (@MainActor @Sendable (String?) -> Void)?
 
-  private var isMenuOpen = false
+  private var isMenuOpen = false {
+    didSet { items.isMenuOpen = isMenuOpen }
+  }
   private var openTimer: Timer?
   private var nextOpenPoll: TimeInterval = 0
   private var closedPoll: Timer?
@@ -85,6 +89,7 @@ final class MenuController: NSObject, NSMenuDelegate {
 
   func menuDidClose(_ menu: NSMenu) {
     isMenuOpen = false
+    startStopError = nil
     openTimer?.invalidate()
     openTimer = nil
     updateClosedTimers()
@@ -247,6 +252,7 @@ final class MenuController: NSObject, NSMenuDelegate {
   func beginOperation() -> Bool {
     guard !operationInFlight, !AppDelegate.isSystemQuitting else { return false }
     operationInFlight = true
+    startStopError = nil
     // Discard even failed reads from before a mutation. Their result may
     // arrive after the operation reports the new helper state.
     pendingStatus = nil
@@ -309,7 +315,7 @@ final class MenuController: NSObject, NSMenuDelegate {
 
   private func render() {
     items.render(
-      state: state, status: status, statusError: statusError,
+      state: state, status: status, statusError: startStopError ?? statusError,
       operationInFlight: operationInFlight, isHelperRegistered: helperInstaller.isRegistered,
       countdown: countdown
     )
@@ -339,11 +345,27 @@ final class MenuController: NSObject, NSMenuDelegate {
   @objc func selectDuration(_ item: NSMenuItem) {
     AppPreferences.duration = TimeInterval(item.tag * 60)
     items.renderPreferences()
+    closeSubmenu(containing: item)
   }
 
   @objc func selectBatteryFloor(_ item: NSMenuItem) {
     AppPreferences.batteryFloor = item.tag
     items.renderPreferences()
+    closeSubmenu(containing: item)
+  }
+
+  /// Presses the left arrow for the user. It closes only the open submenu,
+  /// while `cancelTracking` on a submenu closes its parent too.
+  private func closeSubmenu(containing item: NSMenuItem) {
+    let leftArrow = String(UnicodeScalar(NSLeftArrowFunctionKey)!)
+    guard let window = item.view?.window,
+      let event = NSEvent.keyEvent(
+        with: .keyDown, location: .zero, modifierFlags: [.numericPad, .function],
+        timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+        context: nil, characters: leftArrow, charactersIgnoringModifiers: leftArrow,
+        isARepeat: false, keyCode: 123)
+    else { return }
+    NSApp.postEvent(event, atStart: false)
   }
 
   private var uptime: TimeInterval { BootClock.seconds }

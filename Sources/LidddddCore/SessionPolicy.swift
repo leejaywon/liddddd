@@ -174,7 +174,7 @@ public enum PolicyError: LocalizedError, Equatable {
     case .invalidDuration:
       "Duration must be between 15 minutes and 8 hours."
     case .invalidBatteryFloor:
-      "Battery floor must be between 10% and 30%."
+      "Battery floor must be between 10% and 40%."
     }
   }
 }
