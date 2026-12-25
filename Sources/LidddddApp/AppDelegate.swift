@@ -80,7 +80,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     NSApp.activate()
     NSApp.orderFrontStandardAboutPanel(
       options: [
-        .credits: NSAttributedString(string: "Keeps your Mac awake with the lid closed.")
+        .credits: NSAttributedString(string: "Keeps your Mac awake with the lid closed."),
+        // An empty build number leaves just "Version 1.1.0".
+        .version: "",
       ])
   }
 
