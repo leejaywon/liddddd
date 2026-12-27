@@ -8,17 +8,21 @@
   <img src="https://img.shields.io/badge/Swift-6.0-F05138?logo=swift&logoColor=white" alt="Swift 6.0">
   <img src="https://img.shields.io/badge/UI-AppKit-000000?logo=apple&logoColor=white" alt="AppKit">
   <img src="https://img.shields.io/badge/Build-SwiftPM-F05138?logo=swift&logoColor=white" alt="Swift Package Manager">
+  <img src="https://img.shields.io/badge/Windows-C%23-512BD4?logo=dotnet&logoColor=white" alt="C# on Windows">
 </p>
 
-Keep your Mac awake with its lid closed. Super light & super useful.
+Keep your Mac or PC awake with its lid closed. Super light & super useful.
 
 <p align="center">
-  <a href="https://github.com/leejaywon/liddddd/releases/latest/download/Liddddd.dmg"><img src="https://img.shields.io/badge/Download-Liddddd.dmg-2f6fe0?style=for-the-badge&logo=apple&logoColor=white" alt="Download Liddddd.dmg"></a>
+  <a href="https://github.com/leejaywon/liddddd/releases/latest/download/Liddddd.dmg"><img src="https://img.shields.io/badge/Download-macOS-2f6fe0?style=for-the-badge&logo=apple&logoColor=white" alt="Download Liddddd for macOS"></a>
+  <a href="https://github.com/leejaywon/liddddd/releases/download/windows-v0.9.0/Liddddd-Setup.exe"><img src="https://img.shields.io/badge/Download-Windows_(preview)-0078D4?style=for-the-badge" alt="Download the Liddddd preview for Windows"></a>
 </p>
 
 <p align="center">
   <img src="Artwork/liddddd-menu.svg" alt="The Liddddd menu while off and while on" width="760">
 </p>
+
+On Windows? See the [Windows guide](windows/README.md). The rest of this page is about the Mac app.
 
 ## Install
 
@@ -70,7 +74,7 @@ Trash.
 
 ## Privacy and security
 
-Liddddd works entirely on your Mac. It does not use analytics, accounts, or
+Liddddd works entirely on your computer. It does not use analytics, accounts, or
 network services. Please report security issues privately as described in
 [SECURITY.md](SECURITY.md).
 

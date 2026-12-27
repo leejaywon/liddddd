@@ -14,7 +14,32 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      mac: ${{ steps.filter.outputs.mac }}
+      windows: ${{ steps.filter.outputs.windows }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: filter
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          mac=true
+          windows=true
+          # Without a usable base, such as after a force push, everything runs.
+          if files=$(git diff --name-only "$BASE...HEAD"); then
+            grep -qvE '^windows/|\.md$|^$' <<< "$files" || mac=false
+            grep -qE '^(windows|\.github)/' <<< "$files" || windows=false
+          fi
+          echo "mac=$mac" >> "$GITHUB_OUTPUT"
+          echo "windows=$windows" >> "$GITHUB_OUTPUT"
+
   build:
+    needs: changes
+    if: needs.changes.outputs.mac == 'true'
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v7
@@ -26,3 +51,20 @@ jobs:
             zsh -n "$script" || exit 1
           done
       - run: plutil -lint Resources/*.plist
+
+  windows:
+    needs: changes
+    if: needs.changes.outputs.windows == 'true'
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: windows
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet test tests/Liddddd.Core.Tests
+      # The .NET SDK looks for the native linker with vswhere, but only on PATH.
+      - run: Add-Content $env:GITHUB_PATH "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer"
+      - run: dotnet publish src/Liddddd -c Release -r win-x64

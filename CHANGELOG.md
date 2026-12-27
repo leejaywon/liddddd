@@ -1,6 +1,7 @@
 # Changelog
 
-Release notes are listed newest first.
+Release notes are listed newest first. The Windows version has its own
+[changelog](windows/CHANGELOG.md).
 
 ## 1.1.0
 

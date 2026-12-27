@@ -1,5 +1,8 @@
 # Releasing
 
+The Mac and Windows versions are released separately. The steps for Windows are
+[at the end](#windows).
+
 Release from a Mac with Xcode, a Developer ID Application certificate, and
 Apple notarization access. Keep all certificates and credentials on that Mac.
 
@@ -87,3 +90,34 @@ Review the notes and both assets at the printed draft URL, then press **Publish*
 on GitHub. Publishing creates the version tag. The README download button points
 at `releases/latest/download/Liddddd.dmg`, so keep the asset name `Liddddd.dmg`
 for every release.
+
+## Windows
+
+GitHub Actions builds the Windows installer. It is not signed.
+
+1. Set the new `Version` in `windows/Directory.Build.props`. Change the version
+   in the Windows download links in `README.md` and `windows/README.md` to
+   match. They point at `releases/download/windows-vX.Y.Z/Liddddd-Setup.exe`
+   and work once the release is published.
+2. Add a section headed `## <version>` at the top of the release entries in
+   `windows/CHANGELOG.md`. Its body becomes the GitHub release notes.
+3. Merge into `main`, then tag that commit and push the tag:
+
+   ```bash
+   git tag windows-vX.Y.Z
+   git push origin windows-vX.Y.Z
+   ```
+
+4. The **Windows release** workflow checks that the tag matches the version, runs
+   the tests, and creates a draft pre-release with `Liddddd-Setup.exe`.
+5. Download the installer from the draft and test it on a laptop: start a
+   session, close the lid for a few minutes on battery, and confirm the PC stayed
+   awake. Stop it and confirm that the lid and sleep settings are back. Then
+   uninstall it.
+6. Press **Publish** on GitHub, and keep **Set as a pre-release** selected.
+
+Always publish Windows versions as pre-releases. The Mac download button in the
+README uses `releases/latest/download/Liddddd.dmg`. GitHub's "latest" skips
+pre-releases, but a normal Windows release would become "latest" and break that
+link. Before the first normal Windows release, change the button to a link that
+does not depend on "latest".

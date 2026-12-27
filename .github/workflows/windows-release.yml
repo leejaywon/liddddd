@@ -1,0 +1,78 @@
+# Builds the Windows installer for a tag and puts it in a draft pre-release (see RELEASING.md).
+name: Windows release
+
+on:
+  push:
+    tags: ["windows-v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: windows
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Check the version and take its release notes
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          $version = ([xml](Get-Content Directory.Build.props -Raw)).Project.PropertyGroup.Version
+          if ($env:TAG -cne "windows-v$version") {
+            throw "Tag $env:TAG does not match version $version in Directory.Build.props."
+          }
+          $section = '(?ms)^## ' + [regex]::Escape($version) + '\s*?$(.*?)(?=^## |\z)'
+          $notes = [regex]::Match((Get-Content CHANGELOG.md -Raw), $section).Groups[1].Value.Trim()
+          if (-not $notes) { throw "windows/CHANGELOG.md has no notes for $version." }
+          New-Item -ItemType Directory -Force artifacts | Out-Null
+          Set-Content artifacts/notes.md $notes
+
+      - run: dotnet test tests/Liddddd.Core.Tests
+
+      # The runner image has both of these today, but does not promise to keep them.
+      - name: Install the ARM64 build tools if they are missing
+        run: |
+          $installer = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer"
+          $component = 'Microsoft.VisualStudio.Component.VC.Tools.ARM64'
+          if (& "$installer\vswhere.exe" -latest -products * -requires $component -property installationPath) { exit 0 }
+          $path = & "$installer\vswhere.exe" -latest -products * -property installationPath
+          $setup = Start-Process "$installer\setup.exe" -Wait -PassThru -ArgumentList `
+            "modify --installPath `"$path`" --add $component --quiet --norestart --nocache"
+          if ($setup.ExitCode -notin 0, 3010) { throw "Visual Studio setup failed with $($setup.ExitCode)." }
+      - name: Install Inno Setup if it is missing
+        run: |
+          if (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe") { exit 0 }
+          choco install innosetup --yes --no-progress
+
+      - run: scripts/build-installer.ps1
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: installer
+          path: windows/artifacts
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: installer
+      - name: Create the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" Liddddd-Setup.exe --draft --prerelease --verify-tag \
+            --title "Liddddd for Windows ${TAG#windows-v}" --notes-file notes.md
