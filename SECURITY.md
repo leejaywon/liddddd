@@ -9,9 +9,9 @@ version, macOS version, reproduction steps, and expected impact when possible.
 
 Only the latest published release is supported with security fixes.
 
-## Windows preview
+## Windows
 
-The Windows version is a preview. Only its newest release is supported with
+Only the newest Windows release is supported with
 security fixes. Report vulnerabilities the same way, with your Windows version
 instead of the macOS version.
 

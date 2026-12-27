@@ -1,9 +1,9 @@
 <h1 align="center">Liddddd for Windows</h1>
 
-<p align="center">Keep your PC awake with its lid closed. Preview, not yet tested on a real laptop.</p>
+<p align="center">Keep your PC awake with its lid closed.</p>
 
 <p align="center">
-  <a href="https://github.com/leejaywon/liddddd/releases/download/windows-v0.9.0/Liddddd-Setup.exe"><img src="https://img.shields.io/badge/Download-Windows_(preview)-0078D4?style=for-the-badge" alt="Download the Liddddd preview for Windows"></a>
+  <a href="https://github.com/leejaywon/liddddd/releases/download/windows-v0.9.0/Liddddd-Setup.exe"><img src="https://img.shields.io/badge/Download-Windows-0078D4?style=for-the-badge" alt="Download Liddddd for Windows"></a>
 </p>
 
 <p align="center">

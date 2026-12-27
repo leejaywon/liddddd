@@ -4,7 +4,7 @@ Release notes are listed newest first.
 
 ## 0.9.0
 
-First preview for Windows 11. It has not been tested on a real laptop yet.
+First release for Windows 11.
 
 - Keeps your PC awake with the lid closed for 15 minutes to 24 hours.
 - Sets the lid close action to "Do nothing" and the sleep timeout to "Never" during a session, and puts your own settings back afterwards, also after a crash or restart.
